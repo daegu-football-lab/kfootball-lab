@@ -857,7 +857,7 @@ const GLOSSARY = [
     easy: "마라톤 중간 기록으로 '이 속도면 몇 시간에 들어온다'를 어림하는 것과 같습니다. 지금까지의 경기당 승점을 남은 경기에도 그대로 곱해 최종 승점을 짐작합니다.",
     def: "최종 승점 추정 = 현재 승점 + 경기당 승점(PPG) × 남은 경기 수",
     why: "경기 수가 다른 팀들의 '도착 지점'을 같은 조건으로 나란히 놓을 수 있습니다. 추격 계산에서 경쟁팀이 대략 어디까지 갈지 기준선을 잡을 때 씁니다.",
-    ex: GX ? `승점 ${GX.me.승점}점, 경기당 ${GX.ppg3}점, 남은 ${GX.left}경기 → ${GX.me.승점} + ${GX.ppg3} × ${GX.left} ≈ ${GX.est}점` : "승점 46점, 경기당 1.769점, 남은 6경기 → 46 + 1.769 × 6 ≈ 56.6점",
+    ex: GX && GX.left ? `승점 ${GX.me.승점}점, 경기당 ${GX.ppg3}점, 남은 ${GX.left}경기 → ${GX.me.승점} + ${GX.ppg3} × ${GX.left} ≈ ${GX.est}점` : "승점 46점, 경기당 1.769점, 남은 6경기 → 46 + 1.769 × 6 ≈ 56.6점",
     care: "남은 상대의 강약, 홈/원정, 부상 같은 변화를 전혀 반영하지 않습니다. 확률이 아니라 '지금 속도 그대로라면'의 기준선일 뿐입니다.",
     where: "연재 1편 4장, 순위 분석 탭 ③"
   }
@@ -1200,6 +1200,9 @@ function buildOddsTab(){
     .sort((a, b) => a.총점순위 - b.총점순위)
     .map(t => `<option ${t.team === S.meta.team ? "selected" : ""}>${t.team}</option>`).join("");
 
+  // 시즌이 끝나면 시뮬레이션은 돌리지 않고 예측 기록장만 보여 줍니다.
+  if(window.KFL_SEASON && window.KFL_SEASON.over){ drawForecastLog(); return; }
+
   ODDS = simulate(S);
   draw();
   drawForecastLog();
@@ -1401,10 +1404,12 @@ function buildHomeCards(){
     const mi = arr.findIndex(t => t.team === MY);
     if(mi >= 5) html += `<li class="gap">⋯</li>` + row(mi + 1, MY, meR.경기수, f(meR[k]), unit);
     recEl.innerHTML = html;
+    // 모든 팀의 경기 수가 같으면(시즌 종료 등) "팀마다 달라" 설명은 틀린 말이 됩니다.
+    const even = new Set(recTeams.map(t => t.경기수)).size === 1;
     document.getElementById("hm-rec-note").textContent = low
-      ? "실점은 적을수록 좋아서, 적은 팀이 위에 옵니다. 경기 수가 팀마다 달라 경기당 값으로 맞췄습니다."
-      : (k === "득실차" ? "득실차는 넣은 골에서 내준 골을 뺀 값(누적)이라, 경기를 더 치른 팀이 조금 유리합니다."
-                       : "경기 수가 팀마다 달라 경기당 값으로 맞췄습니다. 대구FC가 5위 밖이면 아래에 따로 보여 줍니다.");
+      ? "실점은 적을수록 좋아서, 적은 팀이 위에 옵니다." + (even ? "" : " 경기 수가 팀마다 달라 경기당 값으로 맞췄습니다.")
+      : (k === "득실차" ? "득실차는 넣은 골에서 내준 골을 뺀 값(누적)" + (even ? "입니다." : "이라, 경기를 더 치른 팀이 조금 유리합니다.")
+                       : (even ? "" : "경기 수가 팀마다 달라 경기당 값으로 맞췄습니다. ") + "대구FC가 5위 밖이면 아래에 따로 보여 줍니다.");
   };
 
   pan.querySelectorAll(".hm-seg").forEach(seg => seg.addEventListener("click", e => {
@@ -1560,6 +1565,63 @@ function initTips(){
 //  그 뒤에 있던 nav 버튼 클릭 바인딩까지 통째로 실행되지 않아 탭이 전부 안 눌립니다.)
 init();
 renderSeries();
+
+// ── 시즌 종료 화면 ───────────────────────────────────────────
+// data/season.js 의 over 가 true 일 때, 위에서 그린 화면 중 '진행 중' 표현만 덮어씁니다.
+function applySeasonOver(){
+  const E = window.KFL_SEASON, S = window.KFL_STANDINGS;
+  if(!E || !E.over || !S) return;
+  const me = S.teams.find(t => t.team === S.meta.team);
+  if(!me) return;
+  const $ = q => document.querySelector(q);
+  const set = (q, html) => { const el = $(q); if(el) el.innerHTML = html; };
+  const hide = q => document.querySelectorAll(q).forEach(el => { el.hidden = true; el.style.display = "none"; });
+  const md = d => d.slice(5).replace("-", ".");
+
+  // 홈
+  set("#hm-say", `정규리그 <b>${me.총점순위}위</b>(${me.경기수}경기 ${me.승점}점)로 마치고, 승격 플레이오프를 통과해 <b>${esc(E.result)}</b>을 확정했습니다.`);
+  const card = $("#hm-next").closest(".hm-card");
+  card.querySelector("h3").textContent = "시즌 최종 결과";
+  card.querySelector(".hm-more").textContent = "순위 분석 →";
+  $("#pan-h .h2sub").textContent = "" + S.meta.season + " 시즌 대구FC는 어떻게 끝났나";
+  set("#hm-next", E.playoffs.map(g => `
+    <div class="hm-mt"><span>${md(g.date)} · ${esc(g.stage)}</span></div>
+    <p style="margin:4px 0 2px"><b>${esc(g.home)} ${g.hs} : ${g.as} ${esc(g.away)}</b></p>
+    <p class="hm-note" style="margin:0 0 12px;padding:0;text-align:left">${esc(g.note)}</p>`).join("") +
+    `<p style="margin:0"><span class="hm-pill">${esc(E.result)} 확정</span></p>`);
+  $("#hm-race").closest(".hm-card").querySelector("h3").textContent = "정규리그 최종 순위";
+  const formSub = $("#pan-h .hm-sub");
+  if(formSub) formSub.firstChild.textContent = "정규리그 마지막 5경기";
+
+  // 순위 분석
+  const second = S.teams.find(t => t.총점순위 === 2);
+  const boxes = document.querySelectorAll("#h-hero .hbox");
+  if(boxes.length === 4){
+    if(second && me.총점순위 > 2) boxes[2].querySelector("span").textContent =
+      `${second.team}(${second.승점}점)보다 ${second.승점 - me.승점}점 적었습니다. 2위 안이 자동 승격이었습니다.`;
+    boxes[3].innerHTML = `<em>시즌 결과</em><b>승격</b><span>플레이오프를 거쳐 ${esc(E.result)}</span>`;
+  }
+  const stat = $("#s-summary .stat:last-child");
+  if(stat) stat.innerHTML = `<b>승격</b><span>${esc(S.meta.team)} 시즌 결과<br>플레이오프 통과</span>`;
+  const title = $("#h-hero").parentNode.querySelector("h3.sec");
+  if(title) title.textContent = "정규리그 최종 순위표";
+  hide("#s-inseason");
+  hide('#s-pair li:has([data-jump="s-sec3"]), #s-pair li:has([data-jump="s-sec4"])');
+  const over = $("#s-over");
+  over.hidden = false;
+  over.textContent = "시즌 중에 보여 주던 2위 추격 계산과 남은 일정은 정규리그가 끝나 접었습니다. 시즌 당시의 예측은 '승격 확률' 탭의 예측 기록장에 남아 있습니다.";
+
+  // 승격 확률 → 당시 예측과 실제 비교
+  const w = $("#pan-w");
+  w.querySelector(".h2sub").textContent = "시즌 당시 계산과 실제 결과";
+  w.querySelector(":scope > .hint").textContent = "아래 확률은 시즌 중에 계산해 적어 둔 값입니다. 고치지 않고 정규리그 최종 순위와 나란히 둡니다.";
+  hide("#pan-w > .row, #wodds, #wdots, #wdotcap, #wnote, #wtable, #pan-w > .caveat");
+  const tbl = $("#wtable");
+  for(let el of [tbl.parentNode, tbl.parentNode.previousElementSibling, tbl.parentNode.previousElementSibling.previousElementSibling, tbl.parentNode.nextElementSibling]){
+    el.style.display = "none";
+  }
+}
+applySeasonOver();
 
 // ── 홈: 연재 글 · 고친 기록 ───────────────────────────────────
 // data/series.js 가 없거나 비어 있어도 나머지 화면은 그대로 동작하게 합니다.

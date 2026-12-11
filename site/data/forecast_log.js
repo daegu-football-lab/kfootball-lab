@@ -130,7 +130,7 @@ window.KFL_FORECAST_LOG = {
      "avg_pts": 16.4
     }
    ],
-   "actual": null
+   "actual": {"수원삼성": {"rank": 1, "pts": 70}, "수원FC": {"rank": 2, "pts": 64}, "서울이랜드": {"rank": 3, "pts": 61}, "대구FC": {"rank": 4, "pts": 60}, "화성FC": {"rank": 5, "pts": 51}, "부산아이파크": {"rank": 6, "pts": 50}, "충남아산": {"rank": 7, "pts": 45}, "김포FC": {"rank": 8, "pts": 39}, "성남FC": {"rank": 9, "pts": 38}, "경남FC": {"rank": 10, "pts": 38}, "파주프런티어": {"rank": 11, "pts": 38}, "천안시티": {"rank": 12, "pts": 37}, "충북청주": {"rank": 13, "pts": 34}, "용인FC": {"rank": 14, "pts": 33}, "안산그리너스": {"rank": 15, "pts": 29}, "전남드래곤즈": {"rank": 16, "pts": 26}, "김해FC": {"rank": 17, "pts": 18}}
   }
  ]
 };
