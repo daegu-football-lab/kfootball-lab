@@ -339,11 +339,23 @@ def main():
     charts(m, timing, d_poss, flow, subs, att)
 
     first, last = m.date.min(), m.date.max()
+
+    def verify_line():
+        # 경기 기록 합계를 순위표(team_season_stats.csv)와 실제로 대조해서 씁니다.
+        official = pd.read_csv("data/raw/team_season_stats.csv", encoding="utf-8-sig").set_index("team").loc["대구FC"]
+        h = m.home_team == "대구FC"
+        gf = m.home_score.where(h, m.away_score).astype(int)
+        ga = m.away_score.where(h, m.home_score).astype(int)
+        mine = [len(m), int((gf > ga).sum()), int((gf == ga).sum()), int((gf < ga).sum()), int(gf.sum()), int(ga.sum())]
+        theirs = [int(official[k]) for k in ["matches", "wins", "draws", "losses", "goals", "goals_against"]]
+        text = "{}경기 {}승 {}무 {}패, {}득 {}실".format(*mine)
+        return f"경기 기록 합계({text})가 순위표 team_season_stats.csv와 " + ("일치" if mine == theirs else "**불일치**")
+
     doc = f"""# 대구FC 2026 K리그2 핵심 지표
 
 기간: {first} ~ {last} ({len(m)}경기, R9는 휴식 라운드)
 출처: kleague.com 경기별 매치센터(한 경기씩 열람해 옮겨 적음)
-검증: 합계 승점·득실이 연맹 순위표 기준 team_season_stats.csv(26경기 13승 7무 6패, 48득 35실, 46점)와 일치
+검증: {verify_line()}
 
 > 이 문서는 숫자만 담는다. 해석 문장은 각 절의 '확인할 점'을 보고 직접 쓴다.
 
@@ -402,7 +414,7 @@ def main():
 {md_table(att)}
 
 - 확인할 점: 저녁 경기와 낮 경기의 차이가 요일·상대·날씨 중 무엇과 겹치는가 (제안서 소재)
-- 한계: 13경기뿐이고 요일·시간·날씨·상대 순위가 서로 얽혀 있다.
+- 한계: 홈 {int((m.home_team == "대구FC").sum())}경기뿐이고 요일·시간·날씨·상대 순위가 서로 얽혀 있다.
 
 ## 데이터 메모
 - R25(파주전) 경고 통계 3장 = 황재원의 두 번째 경고(경고누적 퇴장) 포함. 사건 목록에는 경고 2 + 퇴장 1로 들어 있다.

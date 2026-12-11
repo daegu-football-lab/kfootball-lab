@@ -1732,3 +1732,40 @@ function renderSeries(){
   }
 
 }
+
+// ── 휴대폰 하단 탭바 ─────────────────────────────────────────
+// 위쪽 탭 9개가 좁은 화면에서 밀려 안 보여서, 5묶음으로 나눠 아래에 둡니다.
+// 위 메뉴에는 지금 묶음의 탭만 남기고, 묶음에 탭이 하나면 위 메뉴를 숨깁니다. (PC 화면은 그대로)
+function initTabbar(){
+  const nav = document.querySelector("header.site nav");
+  if(!nav) return;
+  const GROUPS = [["홈", ["h"]], ["순위", ["s", "w"]], ["기록", ["t", "p", "o"]], ["글", ["b"]], ["더보기", ["g", "i"]]];
+  const btn = k => nav.querySelector(`button[data-t="${k}"]`);
+  const usable = keys => keys.filter(k => btn(k) && btn(k).style.display !== "none");
+  const bar = document.createElement("div");
+  bar.className = "tabbar";
+  GROUPS.forEach(([label, keys]) => {
+    if(!usable(keys).length) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.dataset.keys = keys.join("");
+    b.onclick = () => { btn(usable(keys)[0]).click(); window.scrollTo(0, 0); };
+    bar.appendChild(b);
+  });
+  document.body.appendChild(bar);
+
+  function sync(){
+    const on = nav.querySelector("button.on");
+    if(!on) return;
+    const k = on.dataset.t;
+    const keys = (GROUPS.find(g => g[1].includes(k)) || ["", [k]])[1];
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("offgroup", !keys.includes(b.dataset.t)));
+    nav.classList.toggle("solo", usable(keys).length < 2);
+    bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.keys.includes(k)));
+    document.body.classList.toggle("at-home", k === "h");
+  }
+  nav.querySelectorAll("button").forEach(b => b.addEventListener("click", sync));
+  sync();
+}
+initTabbar();
