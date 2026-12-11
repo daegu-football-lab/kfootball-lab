@@ -1582,7 +1582,16 @@ function applySeasonOver(){
   set("#hm-say", `정규리그 <b>${me.총점순위}위</b>(${me.경기수}경기 ${me.승점}점)로 마치고, 승격 플레이오프를 통과해 <b>${esc(E.result)}</b>을 확정했습니다.`);
   const card = $("#hm-next").closest(".hm-card");
   card.querySelector("h3").textContent = "시즌 최종 결과";
-  card.querySelector(".hm-more").textContent = "순위 분석 →";
+  const more = card.querySelector(".hm-more");
+  more.textContent = "예측과 실제 비교 →";
+  more.dataset.go = "w";
+  // 비시즌에는 연재 글이 위에 오게 하고, 최종 순위는 오른쪽 열로 보냅니다(휴대폰에서도 같은 순서).
+  const postCard = $("#hm-posts").closest(".hm-card"), raceCard = $("#hm-race").closest(".hm-card");
+  const recEl = $("#hm-rec"), right = postCard.parentNode;
+  card.after(postCard);
+  right.insertBefore(raceCard, recEl ? recEl.closest(".hm-card") : null);
+  const tab = $('nav button[data-t="w"]');
+  tab.textContent = "시즌 결산";
   $("#pan-h .h2sub").textContent = "" + S.meta.season + " 시즌 대구FC는 어떻게 끝났나";
   set("#hm-next", E.playoffs.map(g => `
     <div class="hm-mt"><span>${md(g.date)} · ${esc(g.stage)}</span></div>
@@ -1609,17 +1618,68 @@ function applySeasonOver(){
   hide('#s-pair li:has([data-jump="s-sec3"]), #s-pair li:has([data-jump="s-sec4"])');
   const over = $("#s-over");
   over.hidden = false;
-  over.textContent = "시즌 중에 보여 주던 2위 추격 계산과 남은 일정은 정규리그가 끝나 접었습니다. 시즌 당시의 예측은 '승격 확률' 탭의 예측 기록장에 남아 있습니다.";
+  over.textContent = "시즌 중에 보여 주던 2위 추격 계산과 남은 일정은 정규리그가 끝나 접었습니다. 시즌 당시의 예측은 '시즌 결산' 탭의 예측 기록장에 남아 있습니다.";
 
   // 승격 확률 → 당시 예측과 실제 비교
   const w = $("#pan-w");
-  w.querySelector(".h2sub").textContent = "시즌 당시 계산과 실제 결과";
+  w.querySelector("h2").firstChild.textContent = "시즌 결산";
+  w.querySelector(".h2sub").textContent = "시즌 당시 예측과 실제 결과";
   w.querySelector(":scope > .hint").textContent = "아래 확률은 시즌 중에 계산해 적어 둔 값입니다. 고치지 않고 정규리그 최종 순위와 나란히 둡니다.";
   hide("#pan-w > .row, #wodds, #wdots, #wdotcap, #wnote, #wtable, #pan-w > .caveat");
   const tbl = $("#wtable");
   for(let el of [tbl.parentNode, tbl.parentNode.previousElementSibling, tbl.parentNode.previousElementSibling.previousElementSibling, tbl.parentNode.nextElementSibling]){
     el.style.display = "none";
   }
+  drawSeasonRecap(S);
+}
+
+// 예측 기록장의 마지막 기록과 정규리그 최종 순위를 나란히 놓습니다. 해석은 쓰지 않고 숫자만 셉니다.
+function drawSeasonRecap(S){
+  const L = window.KFL_FORECAST_LOG;
+  const e = L && L.entries && L.entries[L.entries.length - 1];
+  if(!e || !e.actual) return;
+  const A = e.actual, MY = S.meta.team;
+  const rows = [...e.teams].sort((a, b) => b.avg_pts - a.avg_pts).map((t, i) => ({
+    ...t, pred: i + 1, rank: A[t.team].rank, pts: A[t.team].pts,
+    diff: Math.round((A[t.team].pts - t.avg_pts) * 10) / 10
+  }));
+  const n = rows.length;
+  const same = rows.filter(r => r.pred === r.rank).length;
+  const near = rows.filter(r => Math.abs(r.pred - r.rank) <= 2).length;
+  const mae = rows.reduce((sum, r) => sum + Math.abs(r.diff), 0) / n;
+  const top6 = rows.filter(r => r.pred <= 6 && r.rank <= 6).length;
+  const me = rows.find(r => r.team === MY);
+  const big = [...rows].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 3);
+  const sign = v => (v > 0 ? "+" : "") + v;
+
+  const box = document.getElementById("wlogbox");
+  box.querySelector("h3").textContent = "예측과 실제 비교";
+  const sum = document.createElement("div");
+  sum.innerHTML = `
+    <div class="stats four">
+      <div class="stat"><b>${top6} / 6팀</b><span>예상 상위 6팀 중 실제로 6위 안에 든 팀</span></div>
+      <div class="stat"><b>${same} / ${n}팀</b><span>순위를 그대로 맞힌 팀<br>2계단 이내는 ${near}팀</span></div>
+      <div class="stat"><b>${mae.toFixed(1)}점</b><span>팀당 평균 승점 오차</span></div>
+      <div class="stat"><b>${sign(me.diff)}점</b><span>${esc(MY)} 실제 승점 − 예상 승점<br>예상 ${me.avg_pts}점 → 실제 ${me.pts}점</span></div>
+    </div>
+    <p class="hint">${esc(MY)}의 자동 승격 확률은 ${me.p2}%, 6위 이내 확률은 ${me.p6}%로 적었고, 정규리그는 ${me.rank}위였습니다.
+      승점이 가장 크게 빗나간 팀: ${big.map(r => `${esc(r.team)} ${sign(r.diff)}점`).join(", ")}.</p>`;
+  box.insertBefore(sum, document.getElementById("wlog").parentNode);
+
+  document.getElementById("wlog").innerHTML = `
+    <thead><tr><th>팀</th><th>예상<br>순위</th><th>실제<br>순위</th><th>예상<br>승점</th><th>실제<br>승점</th><th>차이</th>
+      <th>자동 승격<br><small>당시 확률</small></th><th>6위 이내<br><small>당시 확률</small></th></tr></thead>
+    <tbody>${rows.map(r => `<tr class="${r.team === MY ? "mine" : ""}"><td>${teamBadge(r.team)}</td>
+      <td>${r.pred}위</td><td>${r.rank}위</td><td>${r.avg_pts}</td><td>${r.pts}</td><td>${sign(r.diff)}</td>
+      <td>${r.p2}%</td><td>${r.p6}%</td></tr>`).join("")}</tbody>`;
+
+  const lim = document.createElement("div");
+  lim.className = "caveat";
+  lim.innerHTML = `<b>이 비교의 한계</b><ul>
+    <li>한 시즌 한 번의 결과라 <b>확률이 맞았는지는 판단할 수 없습니다.</b></li>
+    <li>예상 승점은 ${e.sims.toLocaleString()}회 평균입니다. 모델: ${esc(e.model)}.</li>
+    <li>예상 순위는 예상 승점이 높은 순서로 매긴 것입니다.</li></ul>`;
+  box.appendChild(lim);
 }
 applySeasonOver();
 
