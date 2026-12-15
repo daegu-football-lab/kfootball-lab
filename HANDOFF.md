@@ -2,6 +2,72 @@
 
 Claude Code ↔ Gemini CLI 간에 작업을 이어가기 위한 상태 기록. 세션 시작할 때 읽고, 끝날 때 갱신할 것.
 
+## 2026-12-15 세션 — 디자인 규칙·정리·방법론 계획 (claude.ai 별도 채팅에서 진행, 커밋 전)
+- DESIGN.md 추가(스포츠 매거진형, 시스템 글꼴·카드 6px·그림자 없음). main에 push 완료(b6dbd7e). CLAUDE.md는 '우선 과제'로 갱신(e28ebab)
+- 홈 화면 개선 패치(home-v3-full.patch): PC와 휴대폰 메뉴를 같은 5묶음(홈/순위/기록/연재 글/더보기)으로 통일, 시즌 종료 문구를 데이터로 생성, 글자 크기를 화면 폭에 맞춰 조절. 파일(site/css/site.css, site/js/app.js)은 이 저장소에 아직 적용 안 됨 → 새 대화에서 DESIGN.md 기준으로 다시 만들어도 됨
+- 홈 점검 결과: 시즌 종료 상태에서 '승점차'는 2위와의 최종 차이(수원FC 64점 vs 대구 60점 = 4점)로 표시. 제목은 데이터에서 만들어 옛 문구가 남지 않게 함
+- 정리(노트북): .bak 3개, __pycache__, posts 중 대체된 초안 4개와 _to_delete, output/_bak_1025 삭제. .gitignore에 interview_app/ 추가(커밋 전). 올라가지 않은 스크립트 6개(card_pass_split, card_sub_filter, card_sub_season, goal_timing, sub_card_prelim, sub_card_season)는 경로 때문에 옮기지 말고 그 자리에서 publish_site.ps1로 올릴 것
+- **우선 과제 1: 승격 확률 시뮬레이션 방법론 문서.** 계산은 site/js/app.js '탭: 승격 확률 (몬테카를로 시뮬레이션)'(981줄 근처)에 있음. 가정·계산 순서·한계를 쉬운 말로 풀어 쓰기. 아직 코드를 읽지 않음
+- **우선 과제 2: 선수 평점.** 연맹 평점 시즌 평균(매치센터 표시값, 산출식 비공개 명시, 최소 출전 경기 기준, 평균만 표시)과 자체 지표(90분당 기여)를 나란히. 라인업 평점은 이미 daegu2026_metrics.py가 평균을 계산함. 아직 사이트에 안 넣음
+- 이어서 할 것(우선순위): 방법론 → 예측 검증(forecast_log의 예상과 실제 점수화) → 평점 → README 최신화(아직 '샘플 데이터' 문구) → 재현 가이드. 사이트 수정은 한 번에 한 대화에서만
+- 규칙: 지원처 등 개인 목표는 공개 저장소에 적지 않음(비공개 위치에 있음). 블로그 글의 [직접 작성] 부분은 대신 채우지 않음
+
+## 2026-12-11 세션 — 옛 문구 정리·점검 (커밋 전)
+- site/index.html: 소개 연표·탭 설명·메타 설명의 시즌 중 문구 수정. 라이트 모드 390px 캡처 확인
+- daegu2026_metrics.py: 검증 문구를 순위표와 실제 대조하게 바꿈(32경기 일치), 홈 경기 수 자동
+- 시즌 리뷰 초안: 감독 교체(4/20, R8 뒤)를 기사로 확인해 채움. 빈칸 13곳
+- 커밋 대기: site/index.html, site/css/site.css, site/js/app.js, daegu2026_metrics.py
+
+## 2026-12-11 세션 — 화면 정리 3번 + 초안 2편 (커밋·발행 전)
+- site: 760px 이하에서 하단 탭바 5묶음(홈/순위/기록/글/더보기), 홈에서는 pageband 숨김. app.js initTabbar() + site.css. PC 메뉴는 그대로. 390px·1200px 다크 캡처 확인
+- blog-automation/drafts: 2026-12-11-forecast-check.md(#7), 2026-12-11-season-review.md. 빈칸 목록은 blog-automation/blanks-2026-12-11.md
+- 확인 필요: 시즌 리뷰 2절의 감독 교체 시점, daegu2026_metrics.py의 metrics_summary 검증 문구가 26경기 고정 문장(옛 값)
+
+## 2026-12-11 세션 — [분석 #6] 교체 카드 32경기 재계산 (발행 전)
+- sub_card_season.py: 29경기 값(2.82→2.10) 재현 확인 후 32경기 2.74→2.04, 에드가 제외 1.98→1.47
+- 그림 card_sub_season.py → blog-automation/drafts/images/2026-12-11/01.png
+- 초안 blog-automation/drafts/2026-12-11-sub-card-season.md. 제목·해석은 (빈칸), 사용자가 작성
+- 29경기 초안(2026-11-27-sub-card.md)은 그대로 둠
+
+## 2026-12-11 세션 — 시즌 결산 (커밋 전)
+- 시즌 마감 반영은 a2df110으로 push 완료(아래 항목의 '커밋·push 전'은 이전 상태)
+- app.js drawSeasonRecap(): '시즌 결산' 탭에 예상 vs 실제 순위·승점 표, 요약 4칸, 한계. 숫자만 넣고 해석은 비움
+- 홈: 연재 글 카드를 시즌 최종 결과 아래로, 최종 순위는 오른쪽 열로
+- 390px·1200px 다크 화면 캡처 확인. 라이트 테마는 미확인
+
+## 2026-12-11 세션 — 시즌 마감 반영 (커밋·push 전)
+- R33(대구 3-0 김해, gameId 261), R34(천안 1-1 대구, 267)를 raw_pages.txt에 추가(백업 raw_pages_before_R34.txt.bak). 합계 32경기 17승 9무 6패 62득 41실 60점 = kleague.com 순위표와 일치
+- 플레이오프(274, 275)는 raw_pages_playoff.txt에 따로 저장(정규리그 합계에 넣지 않음). 대구 K리그1 승격
+- team_season_stats.csv 17팀 최종값(백업 _32R.csv), config.py 기준일 2026-11-29, standings/recent/players/og_card 재생성
+- 화면: site/data/season.js(over:true) + app.js applySeasonOver(). 다음 시즌에는 over:false
+- forecast_log.js의 actual만 채움(예측값은 그대로)
+- Python은 3.11(WindowsApps)에만 pandas가 있음. 3.12로는 run.py 실패
+- 확인: check_site.py 오류 0, 브라우저에서 글자 내용 확인. 화면 모양(스크린샷, 다크·휴대폰 폭)은 미확인
+
+## 2026-12-11 세션 — 글자색 대비 개선 → 사용자가 이전 모습이 낫다고 해서 되돌림 (아래 내용은 적용 안 된 기록)
+- 문제(계산값): 라이트 테마에서 `--blue`(#2ea3e8)가 글자색으로 쓰여 흰 바탕 대비 2.79:1, `--accent`(#e4572e) 글자 3.68:1, 버튼 흰 글자 4.06:1 → 모두 4.5:1 미만
+- 수정(`site/css/site.css` 색만, 17줄): 글자색으로 쓴 `color:var(--blue)` 11곳 → `var(--teal-ink)`(5.77:1), `--accent-ink`(#c2410c, 5.18:1) 새로 만들어 `.down`·`.kind.fix`에 사용, `--btn`·`--seg` #1d84c6 → #1b78b6(4.76:1). 다크 테마 값은 그대로(결과 동일)
+- 백업: `site/css/site_before_1211.css.bak` (올리지 않음). 문구·레이아웃·JS는 안 건드림
+- 문구 점검: index.html·app.js·series.js에서 AI 투 어휘(다양한·중요한·이를 통해·또한 등) 0건 → 문구 수정 없음
+- 미확인: 브라우저로 라이트·다크·390px 화면 확인은 아직 안 함 → 사용자가 `site/index.html`을 열어 확인 후 커밋
+
+## 2026-11-09 세션 — 축구 백과 '오프사이드' 그림 (커밋 전, push는 사용자)
+- `site/img/offside.svg` 새로 추가: 직접 그린 개념도(경기 데이터 없음). ① 차는 순간 선보다 골대 쪽 = 반칙 ② 차는 순간 선 뒤 → 뛰어들어가 받음 = 정상. 흰 배경 고정(다크 모드에서도 보이게)
+- `site/index.html`: 오프사이드 항목에 `img` 필드 1줄만 추가(LF 유지)
+- 라이트 390px·다크 900px 렌더 확인, 콘솔 오류 없음
+- 같은 방식으로 다음 후보: 승점이 같을 때 순위(표), PK·간접 프리킥 위치 등. 그림은 SVG로 두면 글자 수정이 쉬움
+- 참고: 이 시점 작업 트리에 이전 세션(R31) 미커밋 변경(HANDOFF.md, recent.js, standings.js, config.py)이 같이 있음 — 커밋할 때 함께 묶을지 사용자가 결정
+
+## 2026-10-25 세션 — R30 반영 + 문구·숫자 정리 (커밋 전, push는 사용자)
+- 순위·R30 반영: `team_season_stats.csv` 갱신(백업 `_29R.csv`), `daegu2026/matches.csv`에 R30 추가(전남 2-4 대구, 관중 4,507, 비 18.0°C), `standings.js`·`recent.js`·`fixtures.js`(대조일 10/25)·`config.py`(DATA_AS_OF 2026-10-25)
+- `export.py`: standings.js teams에 승·무·패 필드 추가. `index.html`: 홈 ① 승무패를 standings.js에서 읽음
+- `players.js` 재생성(`export.export_site_json`): 맨 위 '경기 수·생성일', 홈 ④ TOP5, 팀 비교 탭이 최신(28경기)으로 바뀜. 선수·On/Off는 여전히 샘플(탭 버튼은 숨김 처리 그대로)
+- 백과 예시 숫자(PPG, 회귀식, R², 잔차, σ, 최종 승점 추정, 현재 순위)를 `GX`(standings.js 기반)로 자동 계산. 매주 손으로 고칠 필요 없음. 데이터가 없으면 옛 고정 문장으로 대체
+- 문구 교정 약 20곳(패복전→패자부활전, 코너킵→코너킥, 갓바른 패스→골킥 등). 숫자·용어는 그대로
+- 줄바꿈: `index.html`은 저장소 원본과 같은 LF. CRLF로 바꾸면 git이 파일 전체를 변경으로 봄
+- 주의: 리눅스 환경에서 `run.py standings`를 돌려 `output/charts/standings_regression.png` 한글이 깨짐 → PC에서 재실행
+- 백업(.bak, 올리지 않음): `site/index_before_1025.html.bak`, `index_before_tone.html.bak`, `index_before_gx.html.bak`, `site/data/players_before_1025.js.bak`(+ `.json.bak`)
+
 ## 2026-10-11 세션 — 축구 백과 '패스 방향' 항목 + 그림
 - `site/index.html`: 백과 항목에 선택 필드 `img`(src, alt) 추가(렌더·`.gimg` CSS). 새 항목 「패스 방향 (전방·횡·백)」 = Bepro 정의(전방 120° / 횡 60°×2 / 백 120°), 예시는 [분석 #3] 부산전 숫자
 - `site/img/pass_direction.png`: 개념도(경기 데이터 없음). 블로그 3편 2번 정의 아래에도 같은 그림
@@ -82,3 +148,12 @@ Claude Code ↔ Gemini CLI 간에 작업을 이어가기 위한 상태 기록. �
 
 - 2026-09-29 / 2편 조사 완료 / claude_research_2편.md / 35~39라운드는 34라운드 체제로 인해 존재하지 않아 '근거 없음' 처리함
 - 2026-09-29 (Claude 검토) / `claude_research_2편.md` / 동률 순서·28~34R 날짜는 맞음. "최대 4팀 승격"·화성 감독/창단 정보는 [미검증]이고 출처 주소가 날짜 모양(idxno=20241224)이라 지어낸 주소 의심 → 사용 금지. 검증 안 된 내용이라 공개 저장소에 커밋하지 않음(미추적 상태 유지, 옮길지 사용자 결정 대기)
+
+## 2026-10-19 황재원 패스 방향 구간 비교 (card_pass_split.py)
+- 목적: 대구팬페이지 글("황재원 평점 6.4")의 가설을 구간 비교로 간접 검증. 경기별 26칸은 포털 이용 안내문(허가 없는 복사·저장 금지) 때문에 보류
+- 데이터: `data/raw/daegu2026/player_pass_split_1019.csv` (gitignore). 황재원·장성원·이림, 포털 선수기록 > 패스 탭을 구간 조회(약 9회). 구간 = 김병수 R1~8 / 최성용 R10~29
+- 검증: 방향·진영·거리 합 = 패스, 두 구간 합 = 시즌(황재원 전 항목 일치). `python card_pass_split.py`가 틀리면 그림을 만들지 않고 멈춤
+- 결과 [사실]: 황재원 후방 비율 34.0%(R1~8, 784분) → 30.3%(R10~29, 1,746분). 해석은 사용자
+- 한계: 구간 길이·표본 다름, 상대·경기 상황 미통제, 성공/시도 정의는 선수 단위에서 미확인
+- 장성원 253분·이림 285분은 표본 부족으로 차트 제외. 이림 R10~29는 읽지 못함
+- 포털 조작법: portal.kleague.com 접속 → `moveMainFrame('0410')` 선수목록 → 대구(K17) → `moveMainFrameMcPlayer('0416','<선수ID>','K17')`. 구간은 `fn_activeRound(a,b); fn_search();` 후 1.8초 기다리고 `#btnPassFlag` 클릭. 스크린샷은 시간 초과, JS 텍스트 읽기는 정상. 선수ID: 황재원 20220106, 장성원 20180128, 이림 20250066
