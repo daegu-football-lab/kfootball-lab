@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>풋볼랩 홈</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Noto+Sans+KR:wght@400;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B67A8}a:hover{color:#084B7B}
+</style>
+</helmet>
+<div style="background:#F7F6F2;color:#14181F;font-family:'Noto Sans KR',sans-serif;line-height:1.6">
+
+<div style="height:6px;background:{{sky}}"></div>
+
+<div style="border-bottom:1px solid #D9D7CF">
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;min-height:68px">
+<a href="#" style="display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#14181F">
+<span style="font-size:24px;font-weight:800;letter-spacing:-0.02em">풋볼랩</span>
+<span style="font-size:13px;color:#4A5160">대구FC 경기 데이터 분석</span>
+</a>
+<nav style="display:flex;flex-wrap:wrap;gap:8px">
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:700;color:#14181F;text-decoration:none;box-shadow:inset 0 -3px 0 {{sky}}">분석</a>
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:700;color:#4A5160;text-decoration:none">경기</a>
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:700;color:#4A5160;text-decoration:none">선수</a>
+<a href="#" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:700;color:#4A5160;text-decoration:none">소개</a>
+</nav>
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:48px 24px 0;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;gap:40px 48px;align-items:flex-start">
+
+<div style="flex:7 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#0B67A8">분석 · 12라운드 기준</div>
+<h1 style="margin:0;font-size:64px;line-height:1.12;font-weight:800;letter-spacing:-0.02em;text-wrap:balance">승점은 어디서 새는가</h1>
+<p style="margin:0;max-width:620px;font-size:18px;line-height:1.7;color:#4A5160">경기마다 만들어 낸 기회의 질(기대득점, xG)과 실제 결과를 겹쳐 봅니다. 승점이 기대치보다 낮아지는 구간이 어디인지, 오른쪽 숫자와 아래 그래프에서 바로 확인할 수 있습니다.</p>
+<a href="#" style="display:inline-flex;align-items:center;width:fit-content;min-height:44px;padding:0 20px;background:{{sky}};color:#14181F;font-weight:700;font-size:16px;border-radius:2px;text-decoration:none">전체 분석 읽기</a>
+</div>
+
+<div style="flex:5 1 340px;min-width:0;border-top:2px solid #14181F;padding-top:4px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #D9D7CF">
+<span style="font-size:15px;color:#4A5160">실제 승점</span>
+<span style="font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-weight:700;font-size:56px;line-height:1;font-variant-numeric:tabular-nums">16</span>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #D9D7CF">
+<span style="font-size:15px;color:#4A5160">기대 승점 (xPts)</span>
+<span style="font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-weight:700;font-size:56px;line-height:1;font-variant-numeric:tabular-nums">19.6</span>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #D9D7CF">
+<span style="font-size:15px;color:#4A5160">차이</span>
+<span style="font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-weight:700;font-size:56px;line-height:1;font-variant-numeric:tabular-nums;color:#0B67A8">−3.6</span>
+</div>
+<div style="padding-top:10px;font-size:12px;color:#4A5160">12라운드 누적 · 예시 데이터</div>
+<div style="display:flex;flex-wrap:wrap;gap:0 24px">
+<a href="#terms" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700">기대 승점이 뭔가요?</a>
+<a href="Standings.dc.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700">득실·순위 변화 보기</a>
+</div>
+</div>
+
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:64px 24px 0;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;gap:40px 48px;align-items:flex-start">
+
+<div style="flex:7 1 520px;min-width:0;border-top:2px solid #14181F;padding-top:12px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px">
+<h2 style="margin:0;font-size:20px;font-weight:800">누적 승점: 실제 vs 기대</h2>
+<span style="font-size:12px;color:#4A5160">예시 데이터</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:#4A5160">
+<span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-block;width:24px;height:3px;background:#0B67A8"></span>실제 승점</span>
+<span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-block;width:24px;height:0;border-top:2px dashed #4A5160"></span>기대 승점</span>
+<span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-block;width:24px;height:12px;background:{{sky}};opacity:0.35"></span>차이</span>
+</div>
+<svg viewBox="0 0 660 290" width="100%" style="display:block;height:auto" role="img" aria-label="1라운드부터 12라운드까지의 누적 승점 그래프. 실제 승점은 16점, 기대 승점은 19.6점으로 후반으로 갈수록 차이가 벌어집니다. 예시 데이터입니다.">
+<g font-family="Barlow Condensed, Noto Sans KR, sans-serif" font-size="13" fill="#4A5160">
+<line x1="40" y1="20" x2="580" y2="20" stroke="#D9D7CF"/>
+<line x1="40" y1="93.3" x2="580" y2="93.3" stroke="#D9D7CF"/>
+<line x1="40" y1="166.7" x2="580" y2="166.7" stroke="#D9D7CF"/>
+<line x1="40" y1="240" x2="580" y2="240" stroke="#14181F"/>
+<text x="32" y="24" text-anchor="end">24</text>
+<text x="32" y="97" text-anchor="end">16</text>
+<text x="32" y="171" text-anchor="end">8</text>
+<text x="32" y="244" text-anchor="end">0</text>
+<text x="40" y="262" text-anchor="middle">R1</text>
+<text x="187.3" y="262" text-anchor="middle">R4</text>
+<text x="383.6" y="262" text-anchor="middle">R8</text>
+<text x="580" y="262" text-anchor="middle">R12</text>
+</g>
+<polygon points="40,223.5 89.1,207 138.2,185.9 187.3,172.2 236.4,157.5 285.5,141 334.5,130 383.6,116.3 432.7,100.7 481.8,85.1 530.9,74.1 580,60.3 580,93.3 530.9,120.8 481.8,120.8 432.7,130 383.6,157.5 334.5,157.5 285.5,166.7 236.4,194.2 187.3,194.2 138.2,203.3 89.1,230.8 40,230.8" fill="#2AA0E6" fill-opacity="0.25"/>
+<polyline points="40,223.5 89.1,207 138.2,185.9 187.3,172.2 236.4,157.5 285.5,141 334.5,130 383.6,116.3 432.7,100.7 481.8,85.1 530.9,74.1 580,60.3" fill="none" stroke="#4A5160" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="40,230.8 89.1,230.8 138.2,203.3 187.3,194.2 236.4,194.2 285.5,166.7 334.5,157.5 383.6,157.5 432.7,130 481.8,120.8 530.9,120.8 580,93.3" fill="none" stroke="#0B67A8" stroke-width="3"/>
+<circle cx="580" cy="93.3" r="5" fill="#0B67A8"/>
+<circle cx="580" cy="60.3" r="4" fill="#F7F6F2" stroke="#4A5160" stroke-width="2"/>
+<g font-size="13" font-weight="700" font-family="Noto Sans KR, sans-serif">
+<text x="592" y="98" fill="#0B67A8">실제 16</text>
+<text x="592" y="65" fill="#4A5160">기대 19.6</text>
+</g>
+</svg>
+</div>
+
+<div style="flex:5 1 340px;min-width:0;border-top:2px solid #14181F;padding-top:12px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px">
+<h2 style="margin:0;font-size:20px;font-weight:800">최근 5경기</h2>
+<span style="font-size:12px;color:#4A5160">예시 데이터</span>
+</div>
+<div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:36px;border-bottom:2px solid #14181F;font-size:12px;font-weight:700;color:#4A5160">
+<span>라운드</span><span>상대</span><span style="text-align:center">결과</span><span style="text-align:right">스코어</span><span style="text-align:right">xG</span>
+</div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid #D9D7CF;font-size:15px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px">R8</span><span>상대 A</span><span style="text-align:center"><span style="display:inline-block;min-width:28px;padding:2px 0;background:#B3382C;color:#FFFFFF;font-size:13px;font-weight:700;border-radius:2px">패</span></span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">0–1</span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1.4</span>
+</div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid #D9D7CF;font-size:15px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px">R9</span><span>상대 B</span><span style="text-align:center"><span style="display:inline-block;min-width:28px;padding:2px 0;background:#1F7A4D;color:#FFFFFF;font-size:13px;font-weight:700;border-radius:2px">승</span></span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">2–1</span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1.6</span>
+</div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid #D9D7CF;font-size:15px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px">R10</span><span>상대 C</span><span style="text-align:center"><span style="display:inline-block;min-width:28px;padding:2px 0;background:#5B6270;color:#FFFFFF;font-size:13px;font-weight:700;border-radius:2px">무</span></span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1–1</span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">0.9</span>
+</div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid #D9D7CF;font-size:15px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px">R11</span><span>상대 D</span><span style="text-align:center"><span style="display:inline-block;min-width:28px;padding:2px 0;background:#B3382C;color:#FFFFFF;font-size:13px;font-weight:700;border-radius:2px">패</span></span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">0–2</span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1.8</span>
+</div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px 48px;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid #D9D7CF;font-size:15px">
+<span style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px">R12</span><span>상대 E</span><span style="text-align:center"><span style="display:inline-block;min-width:28px;padding:2px 0;background:#1F7A4D;color:#FFFFFF;font-size:13px;font-weight:700;border-radius:2px">승</span></span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1–0</span><span style="text-align:right;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums">1.1</span>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:64px 24px 0;box-sizing:border-box">
+<div style="border-top:2px solid #14181F;padding-top:12px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:20px;font-weight:800">프로젝트 소개</h2>
+<p style="margin:0;max-width:680px;font-size:18px;line-height:1.7;color:#14181F">풋볼랩은 대구FC 경기 데이터를 직접 모으고 분석해 숫자로 읽어 보는 개인 프로젝트입니다.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:24px 32px">
+<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #D9D7CF;padding-top:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#0B67A8">데이터 출처</span>
+<span style="font-size:15px;line-height:1.7;color:#4A5160">[데이터 출처를 적어 주세요]</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #D9D7CF;padding-top:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#0B67A8">분석 방법</span>
+<span style="font-size:15px;line-height:1.7;color:#4A5160">[기대득점·기대승점 계산 방식을 한두 줄로]</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #D9D7CF;padding-top:12px">
+<span style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#0B67A8">갱신 주기</span>
+<span style="font-size:15px;line-height:1.7;color:#4A5160">[예: 라운드 종료 후 업데이트]</span>
+</div>
+</div>
+</div>
+</div>
+
+<div id="terms" style="max-width:1200px;margin:0 auto;padding:64px 24px 0;box-sizing:border-box">
+<div style="border-top:2px solid #14181F;padding-top:12px;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:20px;font-weight:800">용어 설명</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 48px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:18px;font-weight:800">기대득점 (xG)</h3>
+<p style="margin:0;font-size:15px;line-height:1.7">슈팅 하나가 골이 될 확률을 0에서 1 사이 숫자로 나타낸 값입니다. 골문 가까이에서 정면으로 쏜 슛은 높고, 멀리서 쏜 슛은 낮습니다. 한 경기의 슈팅 값을 모두 더하면 "이 경기 내용이면 평균 몇 골이 났어야 하는가"가 됩니다.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:18px;font-weight:800">기대 승점 (xPts)</h3>
+<p style="margin:0;font-size:15px;line-height:1.7">양 팀의 기대득점을 바탕으로, 같은 경기를 여러 번 치른다고 가정했을 때 평균적으로 따냈을 승점입니다. 실제 승점이 이보다 낮으면 내용에 비해 결과가 아쉬웠다는 뜻이고, 높으면 운이 따랐을 수 있습니다. 경기 수가 적을 때는 우연의 영향이 커서 조심해서 읽어야 합니다.</p>
+</div>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.7;color:#4A5160">※ 풋볼랩이 쓰는 기대득점 값의 출처: [확정 필요]</p>
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:64px 24px 0;box-sizing:border-box">
+<div style="border-top:2px solid #14181F;padding-top:12px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px">
+<h2 style="margin:0;font-size:20px;font-weight:800">최근 분석</h2>
+<span style="font-size:12px;color:#4A5160">예시 제목</span>
+</div>
+<a href="#" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:20px 0;border-bottom:1px solid #D9D7CF;color:#14181F;text-decoration:none">
+<span style="flex:0 0 64px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;color:#4A5160">12.15</span>
+<span style="flex:1 1 320px;min-width:0;font-size:20px;font-weight:700">세트피스에서 만든 기회는 얼마나 득점이 됐나</span>
+</a>
+<a href="#" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:20px 0;border-bottom:1px solid #D9D7CF;color:#14181F;text-decoration:none">
+<span style="flex:0 0 64px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;color:#4A5160">12.10</span>
+<span style="flex:1 1 320px;min-width:0;font-size:20px;font-weight:700">시간대별 실점 분포</span>
+</a>
+<a href="#" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:20px 0;border-bottom:1px solid #D9D7CF;color:#14181F;text-decoration:none">
+<span style="flex:0 0 64px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;color:#4A5160">12.04</span>
+<span style="flex:1 1 320px;min-width:0;font-size:20px;font-weight:700">홈과 원정, 경기 내용은 어떻게 다른가</span>
+</a>
+</div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;padding:48px 24px 56px;box-sizing:border-box;font-size:13px;color:#4A5160">
+풋볼랩 · 대구FC 경기 데이터 분석 프로젝트 — 이 시안의 수치, 상대팀 이름, 글 제목은 모두 예시입니다.
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sky":{"editor":"color","default":"#2AA0E6","options":["#2AA0E6","#4FB7F0","#1E88D6"]},"$preview":{"width":1280,"height":1980}}'>
+class Component extends DCLogic {
+renderVals() {
+return { sky: this.props.sky ?? '#2AA0E6' };
+}
+}
+</script>
+</body>
+</html>
