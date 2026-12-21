@@ -53,10 +53,13 @@ def build_players(lineups: list[dict], events: list[dict], team: str) -> list[di
     """선수별 시즌 합계. 1분이라도 뛴 경기만 '출전'으로 셉니다."""
     acc: dict[str, dict] = defaultdict(lambda: Counter())
     positions: dict[str, Counter] = defaultdict(Counter)
+    numbers: dict[str, Counter] = defaultdict(Counter)   # 등번호: 경기별 기록 중 가장 많이 쓴 번호
     for r in lineups:
         if r["team"] != team:
             continue
         name = r["player"]
+        if r.get("number"):
+            numbers[name][r["number"]] += 1
         if r["position"]:
             positions[name][r["position"]] += 1
         if r["played"] != "1":
@@ -83,6 +86,7 @@ def build_players(lineups: list[dict], events: list[dict], team: str) -> list[di
             "player": name,
             # 가장 많이 선 자리. 교체로만 뛴 선수는 비어 있을 수 있음
             "포지션": positions[name].most_common(1)[0][0] if positions[name] else "",
+            "등번호": int(numbers[name].most_common(1)[0][0]) if numbers[name] else None,
             "출전경기": a["출전경기"], "선발": a["선발"], "출전시간": mins,
             "골": a["골"], "도움": a["도움"], "공격포인트": pts,
             "경고": a["경고"], "퇴장": a["퇴장"],

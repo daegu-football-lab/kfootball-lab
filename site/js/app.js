@@ -148,9 +148,12 @@ function buildCards(){
   const src = document.getElementById("psrc");
   if(src && D.meta.players_matches)
     src.textContent = `· 대구 ${D.meta.players_matches}경기 기준, ${D.meta.players_source || ""}`;
-  box.innerHTML = D.players.map(p => `
+  // 등번호 순서로 보여 줍니다(번호가 같으면 많이 뛴 선수 먼저, 번호 없는 선수는 맨 뒤).
+  const byNo = [...D.players].sort((a, b) =>
+    (a.등번호 ?? 999) - (b.등번호 ?? 999) || b.출전시간 - a.출전시간);
+  box.innerHTML = byNo.map(p => `
     <div class="card" data-n="${p.player}">
-      <div class="nm">${p.player}</div>
+      <div class="nm">${p.등번호 != null ? `<span class="bn">${p.등번호}</span>` : ""}${p.player}</div>
       <div class="po">${p.포지션 ?? ""}</div>
       <div class="mt">${p.출전경기}경기 · ${p.출전시간}분</div>
       <div class="mt">골 ${p.골} · 도움 ${p.도움}</div>

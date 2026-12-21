@@ -500,3 +500,8 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
   }
+
+  /* 선수 카드 등번호 */
+  .card .nm .bn{display:inline-block;min-width:1.9em;margin-right:6px;padding:0 4px;border-radius:4px;
+                background:var(--head);color:var(--thead-ink);font-size:.8rem;font-weight:800;
+                text-align:center;font-variant-numeric:tabular-nums}
