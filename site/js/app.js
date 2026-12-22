@@ -1654,6 +1654,9 @@ function drawSeasonRecap(S){
   const me = rows.find(r => r.team === MY);
   const big = [...rows].sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 3);
   const sign = v => (v > 0 ? "+" : "") + v;
+  // 확률 점수(Brier): 결과는 1(해당 순위 안) 또는 0. 비교 기준 = 팀 구분 없이 모두 같은 확률(cut/n)을 적은 경우.
+  const brier = (key, cut) => rows.reduce((sum, r) => sum + (r[key] / 100 - (r.rank <= cut ? 1 : 0)) ** 2, 0) / n;
+  const flat = cut => (cut / n) * (1 - cut / n);
 
   const box = document.getElementById("wlogbox");
   box.querySelector("h3").textContent = "예측과 실제 비교";
@@ -1666,7 +1669,12 @@ function drawSeasonRecap(S){
       <div class="stat"><b>${sign(me.diff)}점</b><span>${esc(MY)} 실제 승점 − 예상 승점<br>예상 ${me.avg_pts}점 → 실제 ${me.pts}점</span></div>
     </div>
     <p class="hint">${esc(MY)}의 자동 승격 확률은 ${me.p2}%, 6위 이내 확률은 ${me.p6}%로 적었고, 정규리그는 ${me.rank}위였습니다.
-      승점이 가장 크게 빗나간 팀: ${big.map(r => `${esc(r.team)} ${sign(r.diff)}점`).join(", ")}.</p>`;
+      승점이 가장 크게 빗나간 팀: ${big.map(r => `${esc(r.team)} ${sign(r.diff)}점`).join(", ")}.</p>
+    <div class="stats four">
+      <div class="stat"><b>${brier("p2", 2).toFixed(3)}</b><span>자동 승격 확률 점수(Brier)<br>모두 ${(200 / n).toFixed(1)}%로 적었다면 ${flat(2).toFixed(3)}</span></div>
+      <div class="stat"><b>${brier("p6", 6).toFixed(3)}</b><span>6위 이내 확률 점수(Brier)<br>모두 ${(600 / n).toFixed(1)}%로 적었다면 ${flat(6).toFixed(3)}</span></div>
+    </div>
+    <p class="hint">확률 점수는 (적은 확률 − 실제 결과 0 또는 1)을 제곱해 팀별로 평균 낸 값입니다. 0에 가까울수록 확률이 결과와 가까웠습니다.</p>`;
   box.insertBefore(sum, document.getElementById("wlog").parentNode);
 
   document.getElementById("wlog").innerHTML = `
@@ -1681,7 +1689,9 @@ function drawSeasonRecap(S){
   lim.innerHTML = `<b>이 비교의 한계</b><ul>
     <li>한 시즌 한 번의 결과라 <b>확률이 맞았는지는 판단할 수 없습니다.</b></li>
     <li>예상 승점은 ${e.sims.toLocaleString()}회 평균입니다. 모델: ${esc(e.model)}.</li>
-    <li>예상 순위는 예상 승점이 높은 순서로 매긴 것입니다.</li></ul>`;
+    <li>예상 순위는 예상 승점이 높은 순서로 매긴 것입니다.</li>
+    <li>확률 점수는 17개 팀의 확률을 한 번에 평균 낸 값이고, 팀들의 결과가 서로 독립이 아니어서(순위 자리가 정해져 있음) 참고용입니다.</li>
+    <li>이 예측은 ${esc(e.as_of)} 기준이라 남은 경기가 적었습니다. 같은 시점에 현재 순위만으로 예측한 기준과는 비교하지 않았습니다.</li></ul>`;
   box.appendChild(lim);
 }
 applySeasonOver();

@@ -505,3 +505,13 @@
   .card .nm .bn{display:inline-block;min-width:1.9em;margin-right:6px;padding:0 4px;border-radius:4px;
                 background:var(--head);color:var(--thead-ink);font-size:.8rem;font-weight:800;
                 text-align:center;font-variant-numeric:tabular-nums}
+
+  /* 휴대폰: 옆으로 밀어도 팀 이름 열은 왼쪽에 남겨 둡니다(어느 팀 줄인지 놓치지 않게).
+     고정된 칸이 비치지 않도록 칸마다 불투명 배경을 줍니다. */
+  @media(max-width:760px){
+    #stable td:nth-child(2),#ttable td:nth-child(2),#h-table td:nth-child(2),#wtable td:first-child,#wlog td:first-child,#stable thead th:nth-child(2),#ttable thead th:nth-child(2),#h-table thead th:nth-child(2),#wtable thead th:first-child,#wlog thead th:first-child{position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
+    #stable td:nth-child(2),#ttable td:nth-child(2),#h-table td:nth-child(2),#wtable td:first-child,#wlog td:first-child{background:var(--bg)}
+    #stable thead th:nth-child(2),#ttable thead th:nth-child(2),#h-table thead th:nth-child(2),#wtable thead th:first-child,#wlog thead th:first-child{background:var(--thead)}
+    #stable tbody tr:nth-child(even):not(.mine) td:nth-child(2),#ttable tbody tr:nth-child(even):not(.mine) td:nth-child(2),#h-table tbody tr:nth-child(even):not(.mine) td:nth-child(2),#wtable tbody tr:nth-child(even):not(.mine) td:first-child,#wlog tbody tr:nth-child(even):not(.mine) td:first-child{background:var(--zebra)}
+    #stable tbody tr.mine td:nth-child(2),#ttable tbody tr.mine td:nth-child(2),#h-table tbody tr.mine td:nth-child(2),#wtable tbody tr.mine td:first-child,#wlog tbody tr.mine td:first-child{background:var(--blue-soft)}
+  }
