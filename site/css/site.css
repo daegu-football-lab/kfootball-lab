@@ -117,6 +117,7 @@
   tr.mine td:first-child{color:var(--head);box-shadow:inset 3px 0 0 var(--team)}
   .up{color:var(--good);font-weight:700}.up::before{content:"▲ ";font-size:.7em}
   .down{color:var(--accent);font-weight:700}.down::before{content:"▼ ";font-size:.7em}
+  .noarrow::before{content:none}
   select{padding:10px 14px;border:1px solid var(--line);border-radius:6px;
          font-family:inherit;font-size:.9rem;background:var(--card);color:var(--text);
          cursor:pointer}

@@ -70,7 +70,7 @@ window.KFL_SERIES = [
     title: "[분석 #6] 대구FC 교체 선수는 선발보다 공격포인트를 더 만들었을까",
     question: "교체로 들어온 선수의 90분당 공격포인트는 선발보다 높을까? 시즌 32경기로 다시 계산해 봤다",
     date: "2026-12-20",
-    status: "planned",   // 발행 주소를 받으면 url 에 붙이고 "published" 로 바꿉니다
+    status: "published",   // 12/20 발행(사용자 확인). 글 주소를 확인하면 url 에 붙이세요
     url: "",
     tab: ""
   },

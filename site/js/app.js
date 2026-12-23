@@ -108,6 +108,10 @@ function init(){
       document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
       b.classList.add("on");
       document.getElementById("pan-"+b.dataset.t).classList.add("on");
+      // 새로고침·공유해도 같은 탭이 열리도록 주소를 바꾸고, 새 탭은 맨 위부터 보여 줍니다.
+      // (파일을 더블클릭해 연 경우 일부 브라우저가 주소 변경을 막으므로, 실패해도 탭 전환은 계속합니다)
+      try { history.replaceState(null, "", "#tab=" + b.dataset.t); } catch(e) {}
+      window.scrollTo(0, 0);
       // 숨겨져 있던 탭은 display:none 상태라 표 너비가 0으로 잡혀서
       // 스크롤 필요 여부를 미리 알 수 없습니다. 탭이 실제로 보인 다음에
       // 다시 재봐야 정확합니다.
@@ -167,6 +171,9 @@ function buildCards(){
       box.querySelectorAll(".card").forEach(x =>
         x.classList.toggle("sel", sel.includes(x.dataset.n)));
       renderPlayers();
+      const det = document.getElementById("pdetail");
+      if(sel.length && det.getBoundingClientRect().top > window.innerHeight * 0.6)
+        det.scrollIntoView({behavior: "smooth", block: "start"});
     };
   });
 }
@@ -449,10 +456,13 @@ function renderGamesPlayed(S){
   const lines = Object.keys(groups).map(Number).sort((a, b) => a - b).map(g =>
     `<li><b>${g}경기</b> 치른 팀 ${groups[g].length}개 — ${groups[g].map(esc).join(", ")}</li>`).join("");
   const odd = n % 2 === 1;
+  const allSame = Object.keys(groups).length === 1;   // 시즌 종료 등으로 모든 팀 경기 수가 같은 경우
+  const q = document.getElementById("s-gp-q");
+  if(q && allSame) q.textContent = "팀마다 경기 수는 어떻게 정해지나요? (펼쳐보기)";
   el.innerHTML = `
     <p style="margin:6px 0">K리그2는 <b>${n}팀</b>이 모든 팀과 홈·원정 한 번씩 맞붙는
       <span class="term" data-g="2로빈">2로빈</span>이라, 한 팀이 치르는 경기는 <b>${perTeam}경기</b>입니다.
-      ${odd ? `팀 수가 홀수라 <b>매 라운드 한 팀은 쉽니다.</b> 그래서 같은 라운드가 끝나도 팀마다 치른 경기 수가 다릅니다.` : ""}</p>
+      ${odd ? `팀 수가 홀수라 <b>매 라운드 한 팀은 쉽니다.</b> ` + (allSame ? `그래서 시즌 중에는 팀마다 치른 경기 수가 달랐지만, 지금은 모든 팀이 같은 경기 수를 마쳤습니다.` : `그래서 같은 라운드가 끝나도 팀마다 치른 경기 수가 다릅니다.`) : ""}</p>
     <ul style="margin:6px 0 8px;padding-left:20px">${lines}</ul>
     <p style="margin:6px 0">한 경기에는 최대 3점이 걸려 있어서, 총 승점을 그대로 비교하면 한 경기 덜 치른 팀이 불리해 보입니다.
       그래서 이 탭은 승점을 경기 수로 나눈 <span class="term" data-g="PPG (경기당 승점)">경기당 승점</span>으로 줄을 다시 세웁니다.</p>
@@ -592,7 +602,7 @@ function drawOnOff(){
       const lowerBetter = k.includes("실점") || k.includes("상대");
       const good = lowerBetter ? d < 0 : d > 0;
       return `<tr><td>${k}</td><td>${fmt(r.on[k])}</td><td>${fmt(r.off[k])}</td>
-        <td class="${d===0?'':(good?'up':'down')}">${d>0?'+':''}${d}</td></tr>`;
+        <td class="${d===0?'':(good?'up noarrow':'down noarrow')}" title="${d===0?'':(good?'출전 때가 유리':'출전 때가 불리')}">${d>0?'+':''}${d}${d===0?'':(good?' <small>유리</small>':' <small>불리</small>')}</td></tr>`;
     }).join("")}</tbody></table>
     ${r.warning ? `<div class="warn">${r.warning}</div>` : ""}
     <div class="warn">해석 주의: '출전'은 1분이라도 뛴 경기입니다. 상대 팀 전력, 홈/원정,
@@ -1356,7 +1366,7 @@ function buildHomeCards(){
   const formEl = document.getElementById("hm-form");
   if(R && R.matches && R.matches.length){
     const cls = {"승":"w", "무":"d", "패":"l"};
-    formEl.innerHTML = R.matches.map(m => `<div>${md(m.date)}<b>${esc(TEAM_META[m.opponent] ? TEAM_META[m.opponent].i : m.opponent)} ${m.gf}:${m.ga}</b><span class="hm-res ${cls[m.result]}">${m.result}</span></div>`).join("");
+    formEl.innerHTML = R.matches.map(m => `<div>${md(m.date)}${m.venue ? " · " + esc(m.venue) : ""}<b>대구 ${m.gf}:${m.ga} ${esc(TEAM_META[m.opponent] ? TEAM_META[m.opponent].i : m.opponent)}</b><span class="hm-res ${cls[m.result]}">${m.result}</span></div>`).join("");
     document.getElementById("hm-form-asof").textContent = `${md(R.meta.as_of)}까지 · 왼쪽이 오래된 경기`;
   } else {
     formEl.parentNode.querySelector(".hm-sub").remove(); formEl.remove();
@@ -1424,8 +1434,9 @@ function buildHomeCards(){
 
   // ⑤ 연재 글: '준비 중' 제외, 최대 4개
   document.getElementById("hm-posts").innerHTML = list.filter(p => p.no !== "준비 중").slice(0, 4).map(p => {
-    const pub = p.status === "published" && p.url;
-    const when = pub ? `${md(p.date)} 발행` : `발행 전${p.date ? " · " + md(p.date) + " 예정" : ""}`;
+    // 발행 여부는 status 로만 판단하고, 링크는 주소가 있을 때만 겁니다.
+    const done = p.status === "published", pub = done && p.url;
+    const when = done ? `${md(p.date)} 발행` : `발행 전${p.date ? " · " + md(p.date) + " 예정" : ""}`;
     const inner = `<small>${when}</small><b>${esc(p.title)}</b><span>${esc(p.question)}</span>`;
     return pub ? `<a class="hm-post" href="${esc(p.url)}" target="_blank" rel="noopener">${inner}</a>`
                : `<div class="hm-post">${inner}</div>`;
@@ -1609,6 +1620,7 @@ function applySeasonOver(){
   const second = S.teams.find(t => t.총점순위 === 2);
   const boxes = document.querySelectorAll("#h-hero .hbox");
   if(boxes.length === 4){
+    boxes[0].querySelector("em").textContent = "최종 순위";
     if(second && me.총점순위 > 2) boxes[2].querySelector("span").textContent =
       `${second.team}(${second.승점}점)보다 ${second.승점 - me.승점}점 적었습니다. 2위 안이 자동 승격이었습니다.`;
     boxes[3].innerHTML = `<em>시즌 결과</em><b>승격</b><span>플레이오프를 거쳐 ${esc(E.result)}</span>`;
@@ -1618,6 +1630,7 @@ function applySeasonOver(){
   const title = $("#h-hero").parentNode.querySelector("h3.sec");
   if(title) title.textContent = "정규리그 최종 순위표";
   hide("#s-inseason");
+  hide("#s-cav-sched");   // 남은 일정 관련 한계는 시즌이 끝나면 해당 없음
   hide('#s-pair li:has([data-jump="s-sec3"]), #s-pair li:has([data-jump="s-sec4"])');
   const over = $("#s-over");
   over.hidden = false;
@@ -1707,8 +1720,8 @@ function renderSeries(){
 
   if(sEl){
     sEl.innerHTML = list.map(x => {
-      const pub = x.status === "published" && x.url;
-      const when = pub ? `<span class="pill">${esc(x.date)} 발행</span>`
+      const done = x.status === "published", pub = done && x.url;
+      const when = done ? `<span class="pill">${esc(x.date)} 발행</span>`
                        : `<span class="pill">발행 전${x.date ? " · " + esc(x.date) + " 예정" : ""}</span>`;
       const read = pub ? `<a class="golink sm" href="${esc(x.url)}" target="_blank" rel="noopener">블로그에서 읽기 →</a>` : "";
       const site = x.tab ? `<button type="button" class="golink sm" data-go="${esc(x.tab)}">사이트에서 보기</button>` : "";
